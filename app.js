@@ -94,24 +94,14 @@ const DEMO_PROFILES = [
   },
 ];
 
-// Safe storage helpers (sandboxed iframes may block localStorage)
+// In-memory settings store (compatible with static hosting & preview sandboxes)
 const memStore = {};
 function readSetting(key) {
-  try {
-    return window.localStorage.getItem(key) || memStore[key] || "";
-  } catch {
-    return memStore[key] || "";
-  }
+  return memStore[key] || "";
 }
 
 function writeSetting(key, val) {
-  memStore[key] = val;
-  try {
-    if (val) window.localStorage.setItem(key, val);
-    else window.localStorage.removeItem(key);
-  } catch {
-    // ignore in opaque iframe
-  }
+  memStore[key] = val || "";
 }
 
 // App State
