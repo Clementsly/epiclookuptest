@@ -94,14 +94,24 @@ const DEMO_PROFILES = [
   },
 ];
 
-// In-memory settings store (compatible with static hosting & preview sandboxes)
+// Persistent settings store (localStorage on GitHub Pages, with in-memory fallback)
 const memStore = {};
 function readSetting(key) {
-  return memStore[key] || "";
+  try {
+    return window.localStorage.getItem(key) || memStore[key] || "";
+  } catch {
+    return memStore[key] || "";
+  }
 }
 
 function writeSetting(key, val) {
   memStore[key] = val || "";
+  try {
+    if (val) window.localStorage.setItem(key, val);
+    else window.localStorage.removeItem(key);
+  } catch {
+    // ignore if storage is unavailable
+  }
 }
 
 // App State
