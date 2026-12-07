@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EpicLookup+ — Recherche de compte Epic Games &amp; Fortnite</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600,700&f[]=satoshi@400,500,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-name">EpicLookup<span class="brand-accent">+</span></span>
+        <span class="brand-tag">Fortnite &amp; Epic ID</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="modeBadge" class="status-pill status-demo">
+          <span class="status-dot"></span>
+          <span id="modeBadgeText">Mode Démo</span>
+        </span>
+        <button id="openSettingsBtn" class="btn-secondary" type="button">
+          Configurer API
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="search-hero" aria-label="Recherche de compte">
+      <h1 class="page-title">Epic Games Account Lookup</h1>
+      <p class="page-subtitle">
+        Recherche par pseudo Epic, Account ID, code créateur ou compte lié, avec statistiques BR, historique compétitif et métadonnées publiques.
+      </p>
+
+      <form id="lookupForm" class="search-card" autocomplete="off">
+        <div class="search-grid">
+          <div class="field">
+            <label for="searchType">Rechercher par</label>
+            <div class="select-wrap">
+              <select id="searchType" name="searchType">
+                <option value="displayName">Epic Display Name</option>
+                <option value="accountId">Epic Account ID</option>
+                <option value="sac">Support-A-Creator Code</option>
+                <option value="twitch">Twitch Username</option>
+                <option value="psnName">PlayStation Username</option>
+                <option value="psnId">PlayStation Account ID</option>
+                <option value="xblName">Xbox Gamertag</option>
+                <option value="xblId">Xbox Account ID (XUID)</option>
+                <option value="steamId">Steam ID</option>
+                <option value="nintendoId">Nintendo Account ID (ex. lp1_xxx)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field field-query">
+            <label for="searchInput" id="searchInputLabel">Pseudo Epic Games</label>
+            <input
+              id="searchInput"
+              name="searchInput"
+              type="text"
+              placeholder="Ex. Clemclx"
+              required
+            />
+          </div>
+
+          <button id="searchBtn" class="btn-primary" type="submit">
+            Rechercher
+          </button>
+        </div>
+
+        <div class="quick-examples">
+          <span class="quick-label">Exemples rapides :</span>
+          <button type="button" class="chip-btn" data-type="displayName" data-value="Clemclx">Clemclx</button>
+          <button type="button" class="chip-btn" data-type="accountId" data-value="e54ae56a7218427585c527ec03404b06">e54ae56a...4b06</button>
+          <button type="button" class="chip-btn" data-type="sac" data-value="clemclx">SAC: clemclx</button>
+          <button type="button" class="chip-btn" data-type="displayName" data-value="wls_1">wls_1 (démo)</button>
+        </div>
+      </form>
+
+      <div id="statusBanner" class="banner hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="resultsSection" class="results-section hidden" aria-label="Résultats du compte">
+      <div class="profile-header">
+        <div class="profile-identity">
+          <div class="profile-title-row">
+            <h2 id="resDisplayName" class="profile-name">—</h2>
+            <span id="resRegionBadge" class="meta-badge">—</span>
+            <span id="resSourceBadge" class="meta-badge meta-badge-subtle">Démo</span>
+          </div>
+          <div class="account-id-row">
+            <span class="mono-label">Account ID :</span>
+            <code id="resAccountId" class="mono-id">—</code>
+            <button id="copyIdBtn" class="btn-copy" type="button">Copier</button>
+          </div>
+        </div>
+        <div class="profile-links" id="resExternalLinks"></div>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Carte 1 : Plateformes liées -->
+        <article class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Plateformes liées</h3>
+            <span class="panel-hint">externalAuths</span>
+          </div>
+          <div id="platformsList" class="kv-list"></div>
+        </article>
+
+        <!-- Carte 2 : Activité, Création & Origine publique -->
+        <article class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Activité &amp; Origine publique</h3>
+            <span class="panel-hint">Métadonnées publiques</span>
+          </div>
+          <div id="originList" class="kv-list"></div>
+          <p class="panel-footnote">
+            Seuls le pays public (si déclaré sur un profil lié ou un classement) et la région de serveur sont visibles. La ville et l'adresse IP ne sont jamais exposées par Epic Games.
+          </p>
+        </article>
+
+        <!-- Carte 3 : Statistiques Battle Royale -->
+        <article class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Statistiques Battle Royale</h3>
+            <span id="statsModeToggle" class="segmented">
+              <button type="button" class="seg-btn active" data-mode="overall">Global</button>
+              <button type="button" class="seg-btn" data-mode="solo">Solo</button>
+              <button type="button" class="seg-btn" data-mode="duo">Duo</button>
+              <button type="button" class="seg-btn" data-mode="squad">Squad</button>
+            </span>
+          </div>
+          <div id="statsKpis" class="kpi-grid"></div>
+          <div id="statsExtra" class="kv-list kv-compact"></div>
+        </article>
+
+        <!-- Carte 4 : Compétitif, Créateur & Permissions -->
+        <article class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Compétitif &amp; Créateur</h3>
+            <span class="panel-hint">Tournois / SAC</span>
+          </div>
+          <div id="competitiveList" class="kv-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="capabilities-section" aria-label="Architecture GitHub Pages">
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Connecter de vraies données sur GitHub Pages</h3>
+          <span class="panel-hint">Statique + Proxy API</span>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-item">
+            <h4>1. Mode Fortnite-API (direct navigateur)</h4>
+            <p>
+              Renseigne une clé gratuite <a href="https://dash.fortnite-api.com" target="_blank" rel="noopener">fortnite-api.com</a> dans <strong>Configurer API</strong> pour interroger en direct le Display Name, l'Account ID, le niveau Battle Pass, le Code Créateur et toutes les statistiques BR.
+            </p>
+          </div>
+          <div class="arch-item">
+            <h4>2. Mode Proxy Epic (Cloudflare Worker)</h4>
+            <p>
+              GitHub Pages ne pouvant pas stocker de secrets ni contourner CORS, déploie le fichier <code>worker/cloudflare-worker.js</code> inclus sur Cloudflare Workers (gratuit) avec un <code>device_auth</code> Epic pour débloquer PSN, Xbox, Steam, Nintendo, Twitch, la dernière activité et les tournois.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>EpicLookup+ — Outil communautaire non affilié à Epic Games.</span>
+      <span class="footer-note">Données publiques uniquement. Aucune géolocalisation IP/ville.</span>
+    </div>
+  </footer>
+
+  <!-- Modal Configuration API -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsTitle">Configuration des sources API</h3>
+        <button id="closeSettingsBtn" class="btn-icon" type="button" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="workerUrlInput">URL de ton Cloudflare Worker (Proxy Epic complet)</label>
+          <input
+            id="workerUrlInput"
+            type="url"
+            placeholder="https://epic-lookup-proxy.ton-compte.workers.dev"
+          />
+          <span class="field-help">Active tous les types de recherche (PSN, Xbox, Steam, Nintendo, Twitch, SAC, ID).</span>
+        </div>
+
+        <div class="field">
+          <label for="fnApiKeyInput">Clé API fortnite-api.com (optionnel, direct navigateur)</label>
+          <input
+            id="fnApiKeyInput"
+            type="password"
+            placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+          />
+          <span class="field-help">Permet les recherches Display Name / Account ID / Stats BR sans backend.</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="resetSettingsBtn" class="btn-secondary" type="button">Revenir en Mode Démo</button>
+        <button id="saveSettingsBtn" class="btn-primary" type="button">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
